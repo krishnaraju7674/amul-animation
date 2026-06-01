@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Amul Kool Interactive Experience — A cinematic scroll animation with ambient audio, visual filters, and frame-by-frame playback controls.">
+  <title>Amul Kool | Interactive Cinematic Experience</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@300;400;500;600;800&family=Material+Icons&display=swap" rel="stylesheet"/>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+
+  <!-- ==================== CUSTOM SMOOTH-LERP CURSOR ==================== -->
+  <div id="custom-cursor" class="custom-cursor"></div>
+  <div id="custom-cursor-dot" class="custom-cursor-dot"></div>
+
+  <!-- ==================== CINEMATIC PRELOADER ==================== -->
+  <div id="preloader" class="preloader">
+    <div class="preloader-content">
+      <div class="logo-wrapper">
+        <span class="logo-text">AMUL KOOL</span>
+        <span class="logo-subtext">THE VELVET BLEND</span>
+      </div>
+      <div class="progress-bar-container">
+        <div id="preloader-progress" class="progress-bar"></div>
+      </div>
+      <div id="preloader-status" class="loading-status">Chilling the butter...</div>
+    </div>
+  </div>
+
+  <!-- ==================== BACKGROUND CANVAS ANIMATION LAYER ==================== -->
+  <div class="canvas-container">
+    <canvas id="animation-canvas"></canvas>
+    <div class="vignette-overlay"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- ==================== BACK TO HOME (Top-Left) ==================== -->
+  <div class="glass-panel" style="position:fixed;top:24px;left:24px;z-index:100;padding:8px;">
+    <a href="./index.html" class="hud-btn" style="text-decoration:none;">
+      <span class="material-icons" style="font-size:16px;">arrow_back</span>
+      <span>HOME</span>
+    </a>
+  </div>
+
+  <!-- ==================== AMBIENT AUDIO PANEL (Top-Right) ==================== -->
+  <div class="hud-audio-panel glass-panel">
+    <button id="audio-toggle" class="hud-btn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+      </svg>
+      <span class="btn-text">AMBIENT AUDIO OFF</span>
+    </button>
+  </div>
+
+  <!-- ==================== SCROLL DOWN INDICATOR ==================== -->
+  <div class="scroll-helper">
+    <div class="mouse-icon">
+      <div class="mouse-wheel"></div>
+    </div>
+    <span>Scroll to Explore</span>
+  </div>
+
+  <!-- ==================== SCROLLABLE NARRATIVE CONTENT ==================== -->
+  <div id="narrative-container">
+
+    <!-- Entry Spacer -->
+    <div class="scroll-section empty-section"></div>
+
+    <!-- Story Card 1: Origin -->
+    <div class="scroll-section">
+      <div class="story-card glass-panel" data-frame-target="35">
+        <div class="card-badge">01 — Origin</div>
+        <h2>Selected from the Finest Estates</h2>
+        <p>Hand-picked 100% Arabica beans from high-altitude plantations, slow-roasted to unlock deep, velvety chocolate and caramel undertones with every sip.</p>
+        <div class="card-glow"></div>
+      </div>
+    </div>
+
+    <!-- Breathing Room -->
+    <div class="scroll-section empty-section"></div>
+
+    <!-- Story Card 2: The Blend -->
+    <div class="scroll-section">
+      <div class="story-card glass-panel" data-frame-target="105">
+        <div class="card-badge">02 — The Blend</div>
+        <h2>Crafted with Real Dairy</h2>
+        <p>Ultra-smooth fresh milk, gently fused with pure Arabica espresso. No artificial flavors. No preservatives. Just an honest, creamy indulgence in every bottle.</p>
+        <div class="card-glow"></div>
+      </div>
+    </div>
+
+    <!-- Breathing Room -->
+    <div class="scroll-section empty-section"></div>
+
+    <!-- Story Card 3: The Chill -->
+    <div class="scroll-section">
+      <div class="story-card glass-panel" data-frame-target="175">
+        <div class="card-badge">03 — The Chill</div>
+        <h2>Sub-Zero Perfection</h2>
+        <p>Sealed and chilled at sub-zero temperatures, locking in peak freshness and delivering an ice-cold wave of bold, refreshing energy with every pour.</p>
+        <div class="card-glow"></div>
+      </div>
+    </div>
+
+    <!-- Exit Spacer -->
+    <div class="scroll-section empty-section"></div>
+
+  </div>
+
+  <!-- ==================== FLOATING HUD DASHBOARD (Bottom) ==================== -->
+  <div class="hud-main-control glass-panel">
+
+    <!-- Info Panel -->
+    <div class="hud-info">
+      <div class="logo-hud">AMUL KOOL</div>
+      <div class="info-row">
+        <span>FRAME</span>
+        <span id="hud-frame-count" class="hud-value">001 / 210</span>
+      </div>
+      <div class="info-row">
+        <span>FPS</span>
+        <span id="hud-fps-value" class="hud-value">60</span>
+      </div>
+    </div>
+
+    <!-- Timeline Scrubber & Autoplay -->
+    <div class="hud-scrubber-controls">
+      <div class="hud-row">
+        <button id="hud-play-btn" class="circle-btn hud-btn">
+          <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+        <span class="slider-label">Timeline</span>
+        <input type="range" id="hud-scrubber" class="hud-slider" min="1" max="210" value="1">
+      </div>
+    </div>
+
+    <!-- Visual Filter Matrix -->
+    <div class="hud-filters">
+      <span class="hud-label">Filter</span>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="normal">Normal</button>
+        <button class="filter-btn" data-filter="vintage">Vintage</button>
+        <button class="filter-btn" data-filter="neon">Neon</button>
+        <button class="filter-btn" data-filter="grayscale">B&W</button>
+        <button class="filter-btn" data-filter="futuristic">Future</button>
+      </div>
+    </div>
+
+    <!-- Camera Zoom Control -->
+    <div class="hud-zoom">
+      <span class="hud-label">Zoom</span>
+      <div class="hud-row">
+        <input type="range" id="hud-zoom-slider" class="hud-slider zoom-slider" min="100" max="200" value="100">
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== INTERACTIVE ANIMATION ENGINE ==================== -->
+  <script src="./src/main.js" defer></script>
+</body>
+</html>
